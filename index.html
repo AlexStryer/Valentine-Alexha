@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Valentine</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main class="page">
+      <header class="title-wrap" aria-label="Valentine question">
+        <h1 class="title">
+          <span class="title-top">Will you be my</span>
+          <span class="title-bottom">Valentine?</span>
+        </h1>
+        <div class="title-sub">Ya Sabes Cual Escoger! 💘</div>
+      </header>
+
+      <section class="card" id="card" aria-label="Valentine choice box">
+        <button class="choice yes" id="yesBtn" type="button">Yes</button>
+        <button class="choice no" id="noBtn" type="button" aria-disabled="true">
+          No
+        </button>
+      </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal" id="modal" aria-hidden="true">
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+
+      <div
+        class="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <button class="modal-close" id="modalClose" type="button" aria-label="Close">
+          ✕
+        </button>
+
+        <h2 class="modal-title" id="modalTitle">It’s a date… 💗</h2>
+
+        <div class="modal-media">
+          <!-- Put Date.jpeg in the same folder as this HTML -->
+          <img src="Date.jpeg" alt="Our photo" />
+        </div>
+
+        <p class="modal-text">Te amo, nunca dude tu respuesta</p>
+
+        <div class="modal-actions">
+          <button class="modal-btn" id="modalOk" type="button">Te amo</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const card = document.getElementById("card")
+      const noBtn = document.getElementById("noBtn")
+      const yesBtn = document.getElementById("yesBtn")
+
+      const modal = document.getElementById("modal")
+      const modalBackdrop = document.getElementById("modalBackdrop")
+      const modalClose = document.getElementById("modalClose")
+      const modalOk = document.getElementById("modalOk")
+
+      // ---------- Modal ----------
+      function openModal() {
+        modal.classList.add("open")
+        modal.setAttribute("aria-hidden", "false")
+        modalOk.focus()
+      }
+
+      function closeModal() {
+        modal.classList.remove("open")
+        modal.setAttribute("aria-hidden", "true")
+        yesBtn.focus()
+      }
+
+      yesBtn.addEventListener("click", openModal)
+      modalClose.addEventListener("click", closeModal)
+      modalOk.addEventListener("click", closeModal)
+      modalBackdrop.addEventListener("click", closeModal)
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeModal()
+      })
+
+      // ---------- NO button: never clickable ----------
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+      })
+
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+      // Move NO somewhere random inside the card (safe padding)
+      function moveNoButton() {
+        const cardRect = card.getBoundingClientRect()
+        const btnW = noBtn.offsetWidth
+        const btnH = noBtn.offsetHeight
+
+        const padding = 16
+        const maxX = cardRect.width - btnW - padding
+        const maxY = cardRect.height - btnH - padding
+
+        const x = padding + Math.random() * Math.max(0, maxX - padding)
+        const y = padding + Math.random() * Math.max(0, maxY - padding)
+
+        noBtn.style.left = `${clamp(x, padding, maxX)}px`
+        noBtn.style.top = `${clamp(y, padding, maxY)}px`
+      }
+
+      // Run away when mouse gets close
+      function handleMouseMove(e) {
+        const btnRect = noBtn.getBoundingClientRect()
+        const mx = e.clientX
+        const my = e.clientY
+
+        const bx = btnRect.left + btnRect.width / 2
+        const by = btnRect.top + btnRect.height / 2
+
+        const dist = Math.hypot(mx - bx, my - by)
+        const triggerDistance = 120
+
+        if (dist < triggerDistance) moveNoButton()
+      }
+
+      // If they tab to NO, it escapes too
+      noBtn.addEventListener("focus", () => moveNoButton())
+
+      card.addEventListener("mousemove", handleMouseMove)
+    </script>
+  </body>
+</html>
